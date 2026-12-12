@@ -527,7 +527,7 @@ class WorkspaceLayoutController {
     /**
      * Computes the visible bounding extent of a root block and its connected drag group.
      * @param {number|string} rootBlockId - Index of the root block.
-     * @returns {{ groupIds: Array<number|string>, leftOffset: number, rightExtent: number, height: number }}
+     * @returns {{ groupIds: Array<number|string>, leftOffset: number, topOffset: number, rightExtent: number, height: number }}
      */
     _getGroupMetrics(rootBlockId) {
         const blocks = this.activity.blocks;
@@ -543,6 +543,7 @@ class WorkspaceLayoutController {
         return {
             groupIds,
             leftOffset: Math.max(0, rootBlock.container.x - bounds.left),
+            topOffset: Math.max(0, rootBlock.container.y - bounds.top),
             rightExtent: Math.max(0, bounds.right - rootBlock.container.x),
             height: Math.max(0, bounds.bottom - bounds.top)
         };
@@ -668,7 +669,7 @@ class WorkspaceLayoutController {
                 }
 
                 const targetX = this._clampGroupX(desiredX, metrics, minLeft, rightLimit);
-                this._moveGroupTo(blk, metrics.groupIds, targetX, y);
+                this._moveGroupTo(blk, metrics.groupIds, targetX, y + metrics.topOffset);
 
                 rowMaxHeight = Math.max(rowMaxHeight, metrics.height);
                 placedInRow = true;
@@ -719,7 +720,12 @@ class WorkspaceLayoutController {
 
                 const desiredX = columnXPositions[minYIndex] + metrics.leftOffset;
                 const targetX = this._clampGroupX(desiredX, metrics, minLeft, rightLimit);
-                this._moveGroupTo(blk, metrics.groupIds, targetX, columnYPositions[minYIndex]);
+                this._moveGroupTo(
+                    blk,
+                    metrics.groupIds,
+                    targetX,
+                    columnYPositions[minYIndex] + metrics.topOffset
+                );
                 columnYPositions[minYIndex] += metrics.height + verticalSpacing;
             }
 

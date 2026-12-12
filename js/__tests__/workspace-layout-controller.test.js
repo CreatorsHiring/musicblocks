@@ -247,6 +247,30 @@ describe("WorkspaceLayoutController._findBlocks", () => {
         expect(groupRight).toBeLessThanOrEqual(1526);
     });
 
+    it("aligns nonzero topOffset to the column cursor while keeping ordinary groups at zero", () => {
+        setWindowWidth(320);
+
+        const ordinaryRoot = makeBlock("number", 200, 200, 100, 42);
+        const offsetRoot = makeBlock("divide", 300, 250, 100, 60, [null, 2]);
+        const aboveChild = makeBlock("number", 300, 220, 80, 42, [1]);
+        const blockList = [ordinaryRoot, offsetRoot, aboveChild];
+
+        const activity = createMockActivity(blockList, 320);
+        const controller = new WorkspaceLayoutController(activity);
+
+        expect(controller._getGroupMetrics(0).topOffset).toBe(0);
+        expect(controller._getGroupMetrics(1).topOffset).toBe(30);
+
+        controller.findBlocks();
+        controller.findBlocks();
+
+        // Ordinary group stays at initialY=90; group 2 aligns visible top to 90 + 42 + 24 = 156
+        expect(ordinaryRoot.container.y).toBe(90);
+        expect(aboveChild.container.y).toBe(156);
+        expect(offsetRoot.container.y).toBe(186);
+        expect(aboveChild.container.y - offsetRoot.container.y).toBe(-30);
+    });
+
     it("uses collapsed bitmap bounds for sizing while still moving inCollapsed descendants", () => {
         setWindowWidth(1536);
 
